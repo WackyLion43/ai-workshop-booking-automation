@@ -1,0 +1,637 @@
+{
+  "name": "Assignment 1",
+  "nodes": [
+    {
+      "parameters": {
+        "text": "=Customer message: {{ $json['Message']}}\nAvailable sessions (code | workshop | start time):\n{{ $('Read Sessions').all().map(row => [row.json['Session code'], row.json['Workshop'], row.json['Start (SGT)']].join(' | ')).join('\\n') }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "seats_requested",
+              "description": "You are to respond with the number of people indicated within the message in an number form. If message contains more than one number of people, such as \"2 or 3\", return \"0\". If message contains no indication of number of people, such as \"Could I have tickets to LIN-10 please?\", return \"0\". Do not confuse the number of people going with the session code or the timing of session. "
+            },
+            {
+              "name": "session_code",
+              "description": "You are to identify and respond with the session code. If either the session code or session name is not explicitly mentioned in their message, return a \"0\". In the case of sessions such as \"Linocut Printing\", which has more than one session timing, ensure that message clearly states the timing of the session before giving a response. If it is not clear, then return a \"0\" also. "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        -832,
+        -688
+      ],
+      "id": "b017f795-178b-478e-a212-6c73c7b6f490",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        -496
+      ],
+      "id": "552b204b-b7fa-4fbe-9bb6-87cf7c0415ed",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "r2qN2M5mbNTJOKML",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2d709726-4e64-461d-a288-1f5d43e8faad",
+              "leftValue": "={{ String($json.output.seats_requested ?? '').trim() }}",
+              "rightValue": "^[1-9][0-9]*$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "0de33d15-899f-4954-b988-364097b4ed46",
+              "leftValue": "={{ $('Read Sessions').all().some(row => row.json['Session code'] === $json.output.session_code) }}",
+              "rightValue": "LIN-10",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -560,
+        -688
+      ],
+      "id": "902833c3-6ea5-4b04-b930-c9857985878c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -976,
+        -688
+      ],
+      "id": "76b5e56a-21a0-4ad0-8752-0f5871124c7c",
+      "name": "Merge"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        -688
+      ],
+      "id": "57956048-028f-4065-a0a6-8c0e87dd9e34",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co",
+          "mode": "list",
+          "cachedResultName": "Open Studio Nights · Workshop Booking Challenge",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 101,
+          "mode": "list",
+          "cachedResultName": "Sessions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit#gid=101"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1152,
+        -592
+      ],
+      "id": "ccc3f83f-4dc4-471f-bfba-09135e15f6e2",
+      "name": "Read Sessions",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wj6QUNUygE7HFAbP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co",
+          "mode": "list",
+          "cachedResultName": "Open Studio Nights · Workshop Booking Challenge",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 102,
+          "mode": "list",
+          "cachedResultName": "Request Inbox",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit#gid=102"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1152,
+        -784
+      ],
+      "id": "66c8d0ce-925d-4914-9243-af818d973488",
+      "name": "Read Request Inbox",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wj6QUNUygE7HFAbP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co",
+          "mode": "list",
+          "cachedResultName": "Open Studio Nights · Workshop Booking Challenge",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 103,
+          "mode": "list",
+          "cachedResultName": "Booking Register",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit#gid=103"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Request ID": "={{ $('Read Request Inbox').item.json['Request ID'] }}",
+            "Requester": "={{ $('Read Request Inbox').item.json.Requester }}",
+            "Outcome": "Needs clarification",
+            "Reason or question": "={{ $json.clarification_question }}",
+            "Session code": "-",
+            "Seats requested": "-"
+          },
+          "matchingColumns": [
+            "Request ID"
+          ],
+          "schema": [
+            {
+              "id": "Request ID",
+              "displayName": "Request ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Requester",
+              "displayName": "Requester",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Session code",
+              "displayName": "Session code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Seats requested",
+              "displayName": "Seats requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Outcome",
+              "displayName": "Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason or question",
+              "displayName": "Reason or question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -320,
+        -576
+      ],
+      "id": "05a15fd1-3b69-4ca0-9d04-6baf13830729",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wj6QUNUygE7HFAbP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d0a1587-8ceb-494f-81b8-758ea035526b",
+              "name": "clarification_question",
+              "value": "={{ (() => {\n  const code = $json.output.session_code;\n  const seats = String($json.output.seats_requested ?? '').trim();\n  const hasSession = $('Read Sessions').all().some(row => row.json['Session code'] === code);\n  const hasSeats = /^[1-9][0-9]*$/.test(seats);\n\n  if (hasSession && !hasSeats) return `How many seats would you like for ${code}?`;\n  if (!hasSession && hasSeats) return `Which workshop and start time would you like for your group of ${seats}?`;\n  if (!hasSession && !hasSeats) return 'Which workshop and start time would you like, and how many seats do you need?';\n  return '';\n})() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -448,
+        -576
+      ],
+      "id": "4882d2c6-e9f0-45ab-b1af-56d0f20fe1eb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Sort requests from earliest to latest\nrequests = sorted(\n    enumerate(_items),\n    key=lambda pair: int(pair[1][\"json\"][\"received_ms\"])\n)\n\n# Store the remaining seats for each session\nremaining = {}\n\n# Keep track of requests already processed\nprocessed = set()\n\n# Store the final booking decisions\nresults = []\n\nfor index, item in requests:\n    row = item[\"json\"]\n\n    request_id = row[\"request_id\"].strip()\n\n    if not request_id:\n        raise ValueError(\"Missing Request ID\")\n\n    # Skip duplicate requests\n    if request_id in processed:\n        continue\n\n    processed.add(request_id)\n\n    code = row[\"session_code\"].strip()\n    seats = int(row[\"seats_requested\"])\n\n    if not code or seats < 1:\n        raise ValueError(f\"Check the IF branch for {request_id}\")\n\n    # Initialise each session's capacity once\n    if code not in remaining:\n        remaining[code] = int(row[\"opening_seats\"])\n\n    available = remaining[code]\n\n    # Your original booking logic\n    if seats <= available:\n        outcome = \"Confirmed\"\n        remaining[code] -= seats\n        reason = f\"Booked {seats} seats successfully\"\n\n    else:\n        outcome = \"Waitlisted\"\n        reason = f\"Requested {seats}. Seats available: {available}.\"\n\n    # Prepare the output for Google Sheets\n    results.append({\n        \"json\": {\n            \"Request ID\": request_id,\n            \"Requester\": row[\"requester\"],\n            \"Session code\": code,\n            \"Seats requested\": seats,\n            \"Outcome\": outcome,\n            \"Reason or question\": reason\n        },\n        \"pairedItem\": {\"item\": index}\n    })\n\nreturn results"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        -816
+      ],
+      "id": "d255e6de-9e74-465c-9e14-8440a8d9b8bf",
+      "name": "Code in Python"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1a917c7-6514-48dd-a8d4-ef7ef803d2e9",
+              "name": "request_id",
+              "value": "={{ $('Read Request Inbox').item.json['Request ID'] }}",
+              "type": "string"
+            },
+            {
+              "id": "c0c65061-1f6c-40d8-ad9e-0dac0a8ae379",
+              "name": "requester",
+              "value": "={{ $('Read Request Inbox').item.json['Requester'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7d4869bb-c880-4d78-9b1a-c546d87bc4ca",
+              "name": "received_ms",
+              "value": "={{ DateTime.fromFormat($('Read Request Inbox').item.json['Received (SGT)'], 'dd MMM yyyy HH:mm', { zone: 'Asia/Singapore', locale: 'en' }).toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "dd5a5803-88ed-4727-a182-177fa6f63942",
+              "name": "session_code",
+              "value": "={{ $json.output.session_code }}",
+              "type": "string"
+            },
+            {
+              "id": "f720d807-46e7-4549-be45-de1e0afcfb1e",
+              "name": "seats_requested",
+              "value": "={{ $json.output.seats_requested }}",
+              "type": "string"
+            },
+            {
+              "id": "bca1192d-8643-4231-bede-4feb9f9e7db3",
+              "name": "opening_seats",
+              "value": "={{ $('Read Sessions').all().find(row => row.json['Session code'] === $json.output.session_code)?.json['Opening seats available'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -448,
+        -816
+      ],
+      "id": "467ee3a0-bbdc-4830-8774-07b8553144b4",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co",
+          "mode": "list",
+          "cachedResultName": "Open Studio Nights · Workshop Booking Challenge",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 103,
+          "mode": "list",
+          "cachedResultName": "Booking Register",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M43i9tv6cnR63qFf8HdAUyp6gpWzzQolZ29Kx65L2co/edit#gid=103"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Request ID": "={{ $json['Request ID'] }}",
+            "Requester": "={{ $json.Requester }}",
+            "Session code": "={{ $json['Session code'] }}",
+            "Seats requested": "={{ $json['Seats requested'] }}",
+            "Outcome": "={{ $json.Outcome }}",
+            "Reason or question": "={{ $json['Reason or question'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Request ID",
+              "displayName": "Request ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Requester",
+              "displayName": "Requester",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session code",
+              "displayName": "Session code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Seats requested",
+              "displayName": "Seats requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Outcome",
+              "displayName": "Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason or question",
+              "displayName": "Reason or question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -112,
+        -816
+      ],
+      "id": "abcbac83-b9c0-4367-8a97-ce49d2917bc4",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wj6QUNUygE7HFAbP",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Request Inbox",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Sessions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Sessions": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Read Request Inbox": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code in Python",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in Python": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e4f65e37-8927-4463-a1f4-f5d3e6f8ff57",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "664661a1a92241e30d0e4531ea165928629150c878e4ad1be83b60cff59a191c"
+  },
+  "nodeGroups": [],
+  "id": "CECs7iCzeXChHGi3",
+  "tags": []
+}
